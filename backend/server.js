@@ -2,6 +2,7 @@
 const express = require('express');
 const axios = require('axios');
 const cors = require('cors');
+const path = require('path');
 require('dotenv').config();
 
 const app = express();
@@ -29,7 +30,7 @@ TIANGONG (CSS)
 2 58123  53.1601 102.3912 0001192 110.1293 250.0192 15.02910291209384`
 };
 
-// Classification logic mapping tracking data to space agencies
+// Classification logic mapping tracking data to space agencies (Order fixed for Galileo)
 function classifyAgency(name, cospar) {
   const upperName = name.toUpperCase();
   
@@ -130,11 +131,6 @@ function parseTLEText(tleText) {
   return satellites;
 }
 
-// Root status endpoint
-app.get('/', (req, res) => {
-  res.send('Satellite Tracker API is active. Query /api/satellites?group=stations to retrieve data.');
-});
-
 // Main API endpoint with fallback mechanism
 app.get('/api/satellites', async (req, res) => {
   const group = req.query.group || 'stations';
@@ -177,9 +173,18 @@ app.get('/api/satellites', async (req, res) => {
     const fallbackText = FALLBACK_TLES[group] || FALLBACK_TLES['stations'];
     const fallbackData = parseTLEText(fallbackText);
 
-    // Serve fallback, but do not write it to primary API cache
     return res.json(fallbackData);
   }
+});
+
+// --- UNIFIED BUILD ENVIRONMENT MOUNTING ---
+
+// 1. Serve static files from the compiled React frontend dist folder
+app.use(express.static(path.join(__dirname, '../frontend/dist')));
+
+// 2. Wildcard fallback route to serve the index.html for React SPA rendering
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, '../frontend/dist/index.html'));
 });
 
 app.listen(PORT, () => {

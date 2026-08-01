@@ -1,5 +1,5 @@
 // src/App.jsx
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect } from 'react';
 import GlobeCanvas from './components/GlobeCanvas';
 import { propagateSatellite, getLookAngles } from './utils/satelliteMath';
 import { Globe, Radio, Search, Navigation } from 'lucide-react';
@@ -29,7 +29,10 @@ export default function App() {
   useEffect(() => {
     async function loadSatellites() {
       try {
-        const res = await fetch(`http://localhost:5000/api/satellites?group=${selectedGroup}`);
+        // Automatically uses localhost in dev, and relative path in production
+        const apiBase = import.meta.env.DEV ? 'http://localhost:5000' : '';
+        const res = await fetch(`${apiBase}/api/satellites?group=${selectedGroup}`);
+        
         const data = await res.json();
         console.log("Loaded satellites array:", data);
         setSatellites(data);
