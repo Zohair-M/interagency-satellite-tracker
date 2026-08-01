@@ -141,3 +141,23 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# Environmental Secrets (Crucial to prevent uploading API keys/credentials)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Vite & ESLint Cache systems
+.vite/
+.eslintcache
+
+# Windows OS specific system files (Since you are on Windows)
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# Testing output directories (if you add unit testing frameworks later)
+coverage/
+.nyc_output/
